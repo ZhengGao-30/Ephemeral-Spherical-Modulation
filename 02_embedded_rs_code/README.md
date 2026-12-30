@@ -1,0 +1,35 @@
+# Matched outer-code control
+
+This study asks whether ESM's complete-message advantage remains when the same conventional outer code is applied to HN, rotated HN and ESM at the same useful payload and latent budget. It uses the existing SD1.5 common numerical pipeline and the original 8 key labels by 16 prompts. Fresh predeclared randomness means contrasts are within this campaign; comparisons to earlier repetition-only results do not estimate the causal effect of adding ECC.
+
+## Fixed coding and modulation
+
+Each 512-bit useful message is packed into 64 bytes in big-endian bit order. `reedsolo` 1.7.0 encodes it using GF(256), primitive polynomial 0x11d, generator 2, first consecutive root 0, and 64 parity symbols. This is parent RS(255,191) shortened by 127 leading zero symbols to RS(128,64). The systematic 128-byte codeword is unpacked into 1,024 bits and repeated 16 times in order, with no permutation or CRC. The result occupies exactly 16,384 latent coordinates. The payload rate remains 512/16,384; the nonce remains out of band under the existing protocol.
+
+All three arms share each descriptor's message, codeword, Gaussian G, key, nonce and generation seed. HN uses signed half-normal magnitudes; rotated HN applies ESM's exact per-block frame to those magnitudes; ESM uses equal magnitudes with the same Gaussian block energy and those same frames. A block has 128 coordinates. Energy equality is before fp16 model-input casting. Frames and masks are regenerated from key and nonce; no amplitude seed, source latent or evaluation truth is passed to decoding.
+
+Each decoder inverts the public mask/frame, soft-sums the 16 repeated real coordinates, thresholds at strictly greater than zero (a zero tie becomes bit 0), packs bytes identically and calls the same hard-decision RS decoder without supplied erasure positions. A declared RS failure is a decoder erasure with delivered BA 0 and exact false. A returned but incorrect message remains returned and is scored against the 512 useful bits. More than 32 symbol errors need not trigger failure; there is no oracle rejection or unbudgeted checksum. Safety erasures are separately counted and also stay in the denominator.
+
+## Fixed samples and pipeline
+
+The complete design is 128 descriptors x 3 arms x 5 channels: 384 generated images and 1,920 inversions before any safety erasures. Each of 32 formal shards has four descriptors and 60 method/channel cells. The disjoint smoke descriptor (key 10, prompt 20) has 3 generations and 15 inversions. Formal admission requires all 15 smoke inversions and identical frozen source, model content and numerical runtime. The operator additionally checks actual host/GPU memory and wall time before admission.
+
+`input_protocol.json` differs from `parent_protocol.json` only in the predeclared seed 2026092107 and study domain. Generation, inversion, prompts and model revision stay fixed: SD1.5 fp16, 50-step DPM generation with guidance 7.5, posterior-mode 50-step DDIM inversion with empty prompt and guidance 1; clean, JPEG50, JPEG30, resize256 and crop410. The source runtime in `deps/base_runtime.py` is copied byte-for-byte from `experiments/revision/run_revision.py`; no other experimental codec or isolated environment is a dependency.
+
+## Analysis and raw records
+
+The primary endpoint is the paired JPEG50 difference in delivered exact recovery, ESM+RS minus HN+RS. ESM+RS minus rotated-HN+RS is the fixed mechanism contrast. All three pairwise contrasts and five channels are retained. Pointwise 95% intervals use 5,000 crossed key/prompt bootstrap draws with seed 2026092108. The sampling unit is the paired image, never its correlated bits. Every cell reports useful-payload BA, exact count, returned count, decoder erasures and safety erasures. Conditional BA is explicitly accompanied by its returned count and is descriptive.
+
+No aggregate inference is emitted before all 32 shards/1,920 cells pass raw verification. The verifier regenerates source noise and codewords, binds a saved copy of the actual pre-pipeline fp16 tensor, reproduces channels from saved PNGs, reruns all demapping/RS decisions from stored inversions, and independently evaluates outcomes. Source replay permits at most 1e-12 float64 absolute/relative error and additionally requires bitwise equality of the saved actual fp16 input with the frozen float64-to-float32-to-float16 recipe applied to both stored and regenerated sources; demapper decisions and sums are exact replays in the matching numerical runtime. `backend.EccBackend` preserves the original Torch CUDA cast and complete generation path, captures the same tensor passed to the pipeline, and fails before generation if its bit pattern differs from that recipe. The recipe verifies the live conversion; it never replaces or alters that tensor. A full file inventory binds each successful attempt. Failed attempts are retained, and a retry uses a fresh complete-shard directory without pooling duplicate outcomes.
+
+## Dependency and test provenance
+
+The unchanged pure-Python `reedsolo.py` and license were extracted from the official PyPI 1.7.0 source distribution after verifying its published archive digest. `vendor/provenance.json` records URL and byte hashes. The upstream dual license permits Unlicense or MIT-0; this copy selects MIT-0. No package installation is required on Katana. PyCryptodome for the existing frame generator is already present in the established project runtime; local CPU tests use a separate ECC-only target outside this source bundle.
+
+`test_codec.py` independently constructs the GF polynomial encoder, tests shortened/full equivalence, all error counts 0--32, a fixed failure, a real beyond-radius miscorrection, packing, equal-energy three-arm modulation and decoder boundaries. `test_backend.py` reproduces a known NumPy/Torch one-stage cast discrepancy, checks real Torch conversion on all three arms, compares the original/new generation AST outside instrumentation, and rejects an unexpected conversion before the pipeline call. `test_design.py` tests fresh draws, mocked image/erasure execution, raw tampering rejection, formal smoke gates, full-grid coverage and crossed bootstrap against independently indexed samples. GPU execution and measured resources remain smoke-only risks until observed.
+
+## Operation
+
+Use `stage_bundle.py`, then run `python -m unittest -v test_codec test_design test_backend` inside the staged directory with the ECC-only local dependency path. Obtain two fresh independent reviews against that exact digest before upload/admission. `katana_ecc.pbs` requests 2 CPUs, 12 GB and one broadly selected compatible GPU for at most 45 minutes; no specific supported GPU model is imposed. The total ESM campaign cap is eight. Freeze/source checks occur before and after every job, and raw verification occurs before a job can count as successful.
+
+Results answer the specified conventional-code comparison. They do not establish an optimal coding scheme, image hiding, false-positive calibration, nonce authentication, or dominance over every watermark system.

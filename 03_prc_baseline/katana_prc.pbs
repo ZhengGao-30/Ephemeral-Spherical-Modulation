@@ -1,0 +1,37 @@
+#!/bin/bash
+#PBS -N esm-prc
+#PBS -l select=1:ncpus=2:ngpus=1:mem=12gb:gpu_rp6000=false
+#PBS -l walltime=02:00:00
+#PBS -j oe
+set -euo pipefail
+ROOT=/path/to/scratch/esm-iclr2027-reviewer-response-prc-20260920
+ASSETS=/path/to/scratch/esm-iclr2027-reviewer-response-prc-assets-20260920
+MAIN=/path/to/scratch/esm-iclr2027-revision-20260917
+PY=/path/to/scratch/venvs/iclr-gpu-py311-torch251-cu124/bin/python
+[[ "${WM_BUNDLE:?}" =~ ^[a-f0-9]{16}$ ]] || exit 64
+[[ "${WM_ARM:?}" =~ ^(common|native)$ ]] || exit 64
+[[ "${WM_MODE:?}" =~ ^(smoke|formal)$ ]] || exit 64
+[[ "${WM_START:?}" =~ ^[0-9]+$ ]] || exit 64
+[[ "${WM_ATTEMPT:?}" =~ ^[A-Za-z0-9_-]+$ ]] || exit 64
+SOURCE="$ROOT/bundles/$WM_BUNDLE"
+OUTPUT="$ROOT/runs/$WM_BUNDLE/$WM_ARM-$WM_MODE-$WM_START-$WM_ATTEMPT"
+SAFETY="$MAIN/models/sd15"
+export PYTHONPATH="$ASSETS/code-deps:$MAIN/deps:$SOURCE"
+if [[ "$WM_ARM" == native ]]; then
+  export PYTHONPATH="$ASSETS/native-deps:$ASSETS/code-deps:$MAIN/deps:$SOURCE"
+  SAFETY=/path/to/scratch/esm-iclr2027-reviewer-response-sd15-fp32-20260920/model
+fi
+export PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 NUMBA_NUM_THREADS=2
+export PYTHONDONTWRITEBYTECODE=1 TOKENIZERS_PARALLELISM=false HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+export HF_HOME="$MAIN/hf-cache" XDG_CACHE_HOME="${TMPDIR:?}/esm-prc-cache" NUMBA_CACHE_DIR="$TMPDIR/esm-prc-numba" MPLCONFIGDIR="$TMPDIR/esm-prc-mpl"
+cd "$SOURCE"
+export WM_BUNDLE_DIGEST=$("$PY" -c 'import integrity; print(integrity.bundle_digest())')
+[[ "${WM_BUNDLE_DIGEST:0:16}" == "$WM_BUNDLE" ]] || exit 65
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+ARGS=(--arm "$WM_ARM" --mode "$WM_MODE" --start "$WM_START" --model-path "$MAIN/models/sd21" --safety-path "$SAFETY" --output "$OUTPUT")
+if [[ "$WM_MODE" == formal ]]; then
+  [[ "${WM_SMOKE:?}" =~ ^[A-Za-z0-9_-]+$ ]] || exit 64
+  ARGS+=(--smoke "$ROOT/runs/$WM_BUNDLE/$WM_SMOKE")
+fi
+"$PY" run_prc.py "${ARGS[@]}"
+"$PY" verify_result.py --arm "$WM_ARM" --mode "$WM_MODE" --run "$OUTPUT" --output "$OUTPUT-verified.json"

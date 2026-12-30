@@ -1,0 +1,232 @@
+{
+  "protocol_version": "esm-revision-v1",
+  "study_id": "esm-same-rs-sd15-round2-20260921",
+  "payload_bits": 512,
+  "height": 512,
+  "width": 512,
+  "seed": 2026092107,
+  "cpu_threads": 2,
+  "methods": [
+    "gaussian_shading",
+    "spherical_watermark",
+    "half_normal",
+    "esm"
+  ],
+  "channels": {
+    "clean": {
+      "kind": "clean"
+    },
+    "jpeg50": {
+      "kind": "jpeg",
+      "quality": 50
+    },
+    "jpeg30": {
+      "kind": "jpeg",
+      "quality": 30
+    },
+    "resize256": {
+      "kind": "resize",
+      "size": 256
+    },
+    "crop410": {
+      "kind": "crop",
+      "box": [
+        51,
+        51,
+        461,
+        461
+      ]
+    }
+  },
+  "generation": {
+    "steps": 50,
+    "guidance_scale": 7.5
+  },
+  "inversion": {
+    "steps": 50,
+    "guidance_scale": 1.0,
+    "prompt": ""
+  },
+  "safety": {
+    "require_checker": true
+  },
+  "keys": [
+    "esm-revision-20260917-test-key-00",
+    "esm-revision-20260917-test-key-01",
+    "esm-revision-20260917-test-key-02",
+    "esm-revision-20260917-test-key-03",
+    "esm-revision-20260917-test-key-04",
+    "esm-revision-20260917-test-key-05",
+    "esm-revision-20260917-test-key-06",
+    "esm-revision-20260917-test-key-07",
+    "esm-revision-20260917-dev-key-00",
+    "esm-revision-20260917-dev-key-01",
+    "esm-revision-20260917-smoke-key-00"
+  ],
+  "prompts": [
+    {
+      "id": "t00",
+      "text": "A photograph of a red enamel kettle on a campsite stove in a pine forest"
+    },
+    {
+      "id": "t01",
+      "text": "A small stone bridge crossing a shallow river beside an autumn meadow"
+    },
+    {
+      "id": "t02",
+      "text": "An overhead photograph of sliced oranges and blueberries on a white plate"
+    },
+    {
+      "id": "t03",
+      "text": "A black and white photograph of a spiral staircase inside a quiet library"
+    },
+    {
+      "id": "t04",
+      "text": "A photograph of two puffins standing on a grassy cliff above the ocean"
+    },
+    {
+      "id": "t05",
+      "text": "A watercolor painting of a greenhouse filled with potted ferns"
+    },
+    {
+      "id": "t06",
+      "text": "A wooden workbench with neatly arranged hand tools and pine shavings"
+    },
+    {
+      "id": "t07",
+      "text": "A photograph of a tabby cat sleeping in a wicker basket near a window"
+    },
+    {
+      "id": "t08",
+      "text": "A macro photograph of a ladybird on a green leaf covered in morning dew"
+    },
+    {
+      "id": "t09",
+      "text": "A blue canoe beside a wooden jetty on a misty lake"
+    },
+    {
+      "id": "t10",
+      "text": "A narrow pedestrian street with colorful umbrellas suspended overhead"
+    },
+    {
+      "id": "t11",
+      "text": "A still life of a chessboard and an open notebook on a walnut desk"
+    },
+    {
+      "id": "t12",
+      "text": "A photograph of a white observatory dome beneath a starry desert sky"
+    },
+    {
+      "id": "t13",
+      "text": "A close-up photograph of a sunflower with a dark brown center"
+    },
+    {
+      "id": "t14",
+      "text": "A quiet railway platform with a green bench on a foggy morning"
+    },
+    {
+      "id": "t15",
+      "text": "A gouache illustration of colorful fishing cottages beside a harbor"
+    },
+    {
+      "id": "d00",
+      "text": "A silver desk lamp beside a stack of books on a blue shelf"
+    },
+    {
+      "id": "d01",
+      "text": "A photograph of a red fox crossing a snowy field near spruce trees"
+    },
+    {
+      "id": "d02",
+      "text": "A watercolor of a stone fountain in a sunny courtyard"
+    },
+    {
+      "id": "d03",
+      "text": "A bowl of ripe strawberries beside a striped tea towel"
+    },
+    {
+      "id": "s00",
+      "text": "A photograph of a yellow ceramic mug on a plain wooden table"
+    },
+    {
+      "id": "s01",
+      "text": "A small sailboat on a calm lake beneath a clear blue sky"
+    }
+  ],
+  "splits": {
+    "smoke": {
+      "key_indices": [
+        10
+      ],
+      "prompt_indices": [
+        20,
+        21
+      ]
+    },
+    "dev": {
+      "key_indices": [
+        8,
+        9
+      ],
+      "prompt_indices": [
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    "test": {
+      "key_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "prompt_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    }
+  },
+  "models": {
+    "sd15": {
+      "model_id": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "variant": "fp16"
+    },
+    "sd21": {
+      "model_id": "Manojb/stable-diffusion-2-1-base",
+      "revision": "0094d483a120f3f33dafbd187ea4aa60d10de75c",
+      "variant": null
+    }
+  },
+  "analysis": {
+    "main_decoder": "native",
+    "primary_channel": "jpeg50",
+    "primary_contrast": "esm minus half_normal delivered_native_bit_accuracy, separately by model",
+    "external_baselines": "paired ESM vs each author-native baseline; report hard/soft auxiliary to expose decoder differences",
+    "primary_interval": "5000 crossed key/prompt bootstrap draws; image-level pairing",
+    "bootstrap_seed": 2026091702,
+    "scope": "Known correct method-specific decoding side information; 512 useful bits at common latent dimension. Not image-only provenance or calibrated presence detection.",
+    "failures": "Safety erasure remains denominator with delivered zero; numerical/infrastructure failure makes affected run incomplete, with no replacement or aggregate claim.",
+    "historical_data": "Existing 1024-bit and 512-bit studies remain separate; no pooling."
+  }
+}

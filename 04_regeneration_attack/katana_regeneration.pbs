@@ -1,0 +1,30 @@
+#!/bin/bash
+#PBS -N esm-regen
+#PBS -l select=1:ncpus=2:ngpus=1:mem=12gb:gpu_rp6000=false
+#PBS -l walltime=00:30:00
+#PBS -j oe
+set -euo pipefail
+ROOT=/path/to/scratch/esm-iclr2027-reviewer-response-regeneration-20260920
+PARENT=/path/to/scratch/esm-iclr2027-revision-20260917
+ASSETS=/path/to/scratch/esm-iclr2027-reviewer-response-assets-20260920
+PY=/path/to/scratch/venvs/iclr-gpu-py311-torch251-cu124/bin/python
+[[ "${WM_BUNDLE:?}" =~ ^[a-f0-9]{16}$ && "${WM_MODE:?}" =~ ^(smoke|formal)$ && "${WM_KEY:?}" =~ ^([0-7]|10)$ ]] || exit 64
+[[ "${WM_BUNDLE_DIGEST:?}" =~ ^[a-f0-9]{64}$ && "$WM_BUNDLE" == "${WM_BUNDLE_DIGEST:0:16}" ]] || exit 64
+[[ "${WM_ATTEMPT:-primary}" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 64
+[[ "$WM_MODE" == formal && "$WM_KEY" != 10 || "$WM_MODE" == smoke && "$WM_KEY" == 10 ]] || exit 64
+SOURCE="$ROOT/bundles/$WM_BUNDLE"
+OUTPUT="$ROOT/runs/$WM_BUNDLE/$WM_MODE-key$WM_KEY-${WM_ATTEMPT:-primary}"
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$ASSETS/deps:$PARENT/deps:$SOURCE"
+export TORCH_HOME="$ASSETS/torch" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export HF_HOME="$ASSETS/hf-cache" XDG_CACHE_HOME="${TMPDIR:?}/esm-regen-cache"
+cd "$SOURCE"
+sha256sum --check source.sha256
+extra=()
+if [[ "$WM_MODE" == formal ]]; then
+  [[ "${WM_SMOKE_ATTEMPT:-primary}" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 64
+  extra=(--smoke "$ROOT/runs/$WM_BUNDLE/smoke-key10-${WM_SMOKE_ATTEMPT:-primary}")
+fi
+"$PY" run_regeneration.py --mode "$WM_MODE" --key "$WM_KEY" --parent-root "$PARENT/runs/4963f099f243b838" --model-path "$PARENT/models/sd15" --assets "$ASSETS" --output "$OUTPUT" "${extra[@]}"
+"$PY" verify_result.py --run "$OUTPUT" --parent-root "$PARENT/runs/4963f099f243b838" --mode "$WM_MODE" --output "$OUTPUT/verification.json"
+sha256sum --check source.sha256

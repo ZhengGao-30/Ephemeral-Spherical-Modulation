@@ -1,0 +1,13 @@
+# Exact pins from archive requirements for the executed numerical/import path.
+# Torch, NumPy, Pillow and Python were NOT pinned by the author archive.
+# Do not install into the common ESM runtime. Use a separate environment.
+accelerate==0.34.2
+diffusers==0.21.4
+galois==0.4.1
+huggingface-hub==0.24.2
+safetensors==0.4.5
+scipy==1.13.1
+tokenizers==0.15.2
+transformers==4.37.2
+# Supplementary local CPU choice; declared, not attributed to the author:
+numpy==1.26.4

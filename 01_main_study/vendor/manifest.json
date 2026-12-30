@@ -1,0 +1,34 @@
+[
+  {
+    "method": "gaussian_shading",
+    "file": "gaussian_shading_watermark.py.txt",
+    "source_url": "https://raw.githubusercontent.com/bsmhmmlf/Gaussian-Shading/09c678fadc7545acf7be12647ddf2a5e66f6a9dc/watermark.py",
+    "commit": "09c678fadc7545acf7be12647ddf2a5e66f6a9dc",
+    "sha256": "52a832a89b2725cf0c2da5b7b7a6077094793fce521c5cb91bdce23f63aabf05"
+  },
+  {
+    "method": "gaussian_shading",
+    "file": "gaussian_shading_LICENSE.txt",
+    "source_url": "https://raw.githubusercontent.com/bsmhmmlf/Gaussian-Shading/09c678fadc7545acf7be12647ddf2a5e66f6a9dc/LICENSE",
+    "commit": "09c678fadc7545acf7be12647ddf2a5e66f6a9dc",
+    "sha256": "c200029582a4a340a1621980d3a22275723862c8387bf9ce1cf74abf20874b2b"
+  },
+  {
+    "method": "spherical_watermark",
+    "file": "spherical_watermark.py.txt",
+    "source_archive": "sources/spherical-supplement.zip",
+    "source_member": "ICLR_submission14944_codes/mapping_method/spherical_watermark.py",
+    "source_archive_sha256": "0664f6fc81c67456154ede64046a09cd77e65e8d64c699f29936c949a7562078",
+    "sha256": "c0f3de96ca9819c6f238a0eae4118c899fcef81167ae57550b343ab5439235f0",
+    "commit": null
+  },
+  {
+    "method": "spherical_watermark",
+    "file": "spherical_ours_test.yaml.txt",
+    "source_archive": "sources/spherical-supplement.zip",
+    "source_member": "ICLR_submission14944_codes/options/ours_test.yaml",
+    "source_archive_sha256": "0664f6fc81c67456154ede64046a09cd77e65e8d64c699f29936c949a7562078",
+    "sha256": "8d43fa5c78b070542c8e08b73598045977cf3c80ef0c61de3e0a252b554491d8",
+    "commit": null
+  }
+]

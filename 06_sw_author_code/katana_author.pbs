@@ -1,0 +1,32 @@
+#!/bin/bash
+#PBS -N esm-sw-author
+#PBS -l select=1:ncpus=2:ngpus=1:mem=12gb:gpu_rp6000=false
+#PBS -l walltime=00:45:00
+#PBS -j oe
+set -euo pipefail
+: "${SW_BUNDLE_DIGEST:?}" "${SW_MODE:?}" "${SW_SIGNATURE:?}" "${PBS_JOBID:?}"
+[[ "$SW_BUNDLE_DIGEST" =~ ^[a-f0-9]{64}$ ]]
+[[ ( "$SW_MODE" == smoke && "$SW_SIGNATURE" == 9001 ) || ( "$SW_MODE" == formal && "$SW_SIGNATURE" =~ ^[01]$ ) ]]
+unset PYTHONHOME PYTHONOPTIMIZE
+ROOT=/path/to/scratch/esm-iclr2027-sw-author-validation-20260921
+SOURCE="$ROOT/bundles/${SW_BUNDLE_DIGEST:0:16}"
+PREFIX=/path/to/scratch/venvs/sw-author-${SW_BUNDLE_DIGEST:0:16}
+PY="$PREFIX/bin/python"
+MODEL=/path/to/scratch/esm-iclr2027-reviewer-response-sd15-fp32-20260920/model
+OUTPUT="$ROOT/runs/${SW_BUNDLE_DIGEST:0:16}/$SW_MODE-$SW_SIGNATURE-primary"
+export PYTHONPATH="$SOURCE" PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 NUMBA_NUM_THREADS=2 TOKENIZERS_PARALLELISM=false
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+export HF_HOME="${TMPDIR:?}/sw-author-hf" XDG_CACHE_HOME="$TMPDIR/sw-author-cache" CUBLAS_WORKSPACE_CONFIG=:4096:8
+cd "$SOURCE"
+"$PY" -B -c 'import common,os,sys; sys.exit(0 if common.source_digest()==os.environ["SW_BUNDLE_DIGEST"] else "Frozen SW source digest changed")'
+"$PY" -B environment_probe.py --prefix "$PREFIX" --model "$MODEL" > "$TMPDIR/sw-environment-before.json"
+cmp "$TMPDIR/sw-environment-before.json" "$ROOT/environment/${SW_BUNDLE_DIGEST:0:16}/ready.json"
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+ARGS=(images --mode "$SW_MODE" --signature "$SW_SIGNATURE" --start 0 --model-path "$MODEL" --output "$OUTPUT")
+if [[ "$SW_MODE" == formal ]]; then ARGS+=(--smoke "$ROOT/runs/${SW_BUNDLE_DIGEST:0:16}/smoke-9001-primary"); fi
+"$PY" -B run_validation.py "${ARGS[@]}"
+"$PY" -B verify_raw.py --run "$OUTPUT" --mode "$SW_MODE" --device cuda:0
+"$PY" -B environment_probe.py --prefix "$PREFIX" --model "$MODEL" > "$TMPDIR/sw-environment-after.json"
+cmp "$TMPDIR/sw-environment-before.json" "$TMPDIR/sw-environment-after.json"
+"$PY" -B -c 'import common,os,sys; sys.exit(0 if common.source_digest()==os.environ["SW_BUNDLE_DIGEST"] else "Frozen SW source digest changed")'

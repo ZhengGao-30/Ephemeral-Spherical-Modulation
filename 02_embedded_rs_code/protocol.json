@@ -1,0 +1,117 @@
+{
+  "schema": "esm-same-rs-v1",
+  "model_label": "sd15",
+  "payload_bits": 512,
+  "latent_dimensions": 16384,
+  "methods": [
+    "half_normal_rs",
+    "rotated_half_normal_rs",
+    "esm_rs"
+  ],
+  "channels": [
+    "clean",
+    "jpeg50",
+    "jpeg30",
+    "resize256",
+    "crop410"
+  ],
+  "key_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "prompt_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "cases_per_shard": 4,
+  "formal_cases": 128,
+  "formal_generations": 384,
+  "formal_inversions": 1920,
+  "smoke": {
+    "key": 10,
+    "prompt": 20,
+    "cases": 1,
+    "generations": 3,
+    "inversions": 15
+  },
+  "rs": {
+    "implementation": "reedsolo",
+    "version": "1.7.0",
+    "nsym": 64,
+    "nsize": 255,
+    "fcr": 0,
+    "prim": 285,
+    "generator": 2,
+    "c_exp": 8,
+    "message_bytes": 64,
+    "codeword_bytes": 128,
+    "codeword_bits": 1024,
+    "shortening": "127 leading zero symbols omitted from parent RS(255,191)",
+    "bitorder": "big",
+    "interleaver": "identity; no tuned permutation",
+    "repetitions": 16,
+    "decoder": "Soft sum repeated real coordinates, hard threshold >0, packed bytes, same hard-decision RS decoder, no supplied erasures or ground truth",
+    "crc_bits": 0
+  },
+  "pairing": "identical message/codeword/Gaussian G/key/nonce/generation seed per descriptor across all three arms; same frames for rotated-HN and ESM; equal per-block energy before fp16 casting",
+  "draws": "same original8key/16prompt descriptors, fresh predeclared seed/domain in input_protocol; no old outcomes select code or rate",
+  "analysis": {
+    "primary_channel": "jpeg50",
+    "primary_contrast": "esm_rs minus half_normal_rs delivered exact recovery",
+    "supporting_contrast": "esm_rs minus rotated_half_normal_rs delivered exact recovery",
+    "all_contrasts": [
+      [
+        "esm_rs",
+        "half_normal_rs"
+      ],
+      [
+        "esm_rs",
+        "rotated_half_normal_rs"
+      ],
+      [
+        "rotated_half_normal_rs",
+        "half_normal_rs"
+      ]
+    ],
+    "bootstrap_draws": 5000,
+    "bootstrap_seed": 2026092108,
+    "unit": "paired image; crossed resampling of8keys and16prompts",
+    "report": [
+      "delivered_bit_accuracy",
+      "delivered_exact",
+      "decoder_returned",
+      "decoder_erasure",
+      "safety_erasure",
+      "conditional_bit_accuracy",
+      "conditional_return_count"
+    ],
+    "multiplicity": "JPEG50 primary contrast; all other pointwise intervals are descriptive secondary comparisons"
+  },
+  "scope": "Conventional outer-code control at identical useful rate and pipeline. Repetition-only prior runs are contextual, not a contemporaneous causal estimate of adding ECC. Does not calibrate attribution, authenticate nonce, or guarantee all errors beyond32symbols are detected.",
+  "model_input_capture": {
+    "live_conversion": "unchanged Torch as_tensor(float64 source, CUDA, float16)",
+    "verification_recipe": "float64 -> float32 -> float16; bitwise equality required with actual pre-pipeline tensor; fail before generation if unsupported",
+    "source_replay": "float64 rtol=atol=1e-12 plus equal captured fp16 bit patterns; no NumPy one-stage claim",
+    "artifact": "model-input.npy, shape [1,4,64,64], float16, captured from the same live tensor passed to the pipeline"
+  }
+}

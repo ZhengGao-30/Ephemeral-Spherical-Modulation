@@ -1,0 +1,15 @@
+{
+  "study": "esm-rebuttal-regeneration-20260920-v1",
+  "model": "sd15",
+  "methods": ["half_normal", "esm"],
+  "keys": [0,1,2,3,4,5,6,7],
+  "prompts": [0,4,8,12],
+  "strengths": [0.1,0.3],
+  "regeneration": {"steps": 50, "prompt": "", "guidance_scale": 1.0, "scheduler": "DPMSolverMultistepScheduler", "vae_posterior": "sample"},
+  "inversion": {"steps": 50, "prompt": "", "guidance_scale": 1.0, "vae_posterior": "mode"},
+  "seed": 2026092001,
+  "parent_bundle": "4963f099f243b838",
+  "sample_selection": "All eight original TEST keys crossed with prompt indices0,4,8,12, chosen before any regeneration outputs",
+  "analysis": "Report delivered BA/exact and paired ESM-minus-HN differences with 5000 crossed key/prompt bootstrap draws. Report PSNR/SSIM/LPIPS between each attacked image and its own original. Safety erasures stay in recovery denominators; quality is safe-pair conditional with counts. No outcome-based retries or strength selection.",
+  "scope": "32 matched SD1.5 pairs, two fixed same-backbone blind regeneration strengths. Not the full WAVES benchmark or an adaptive attack."
+}

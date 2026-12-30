@@ -1,0 +1,76 @@
+{
+  "repository": "https://github.com/XuandongZhao/PRC-Watermark",
+  "commit": "3f372c1d9cafcd0732331c0d00f0430ee822a389",
+  "license": "MIT",
+  "copyright": "2024 Xuandong Zhao",
+  "retrieved": "2026-09-20",
+  "source_modified": false,
+  "files": [
+    {
+      "path": "decode.py",
+      "url": "https://raw.githubusercontent.com/XuandongZhao/PRC-Watermark/3f372c1d9cafcd0732331c0d00f0430ee822a389/decode.py",
+      "sha256": "748c436cfc28b2b44fb51a12a826ec7a9912f821a0d44b730dc909d9481aa932",
+      "bytes": 2739
+    },
+    {
+      "path": "encode.py",
+      "url": "https://raw.githubusercontent.com/XuandongZhao/PRC-Watermark/3f372c1d9cafcd0732331c0d00f0430ee822a389/encode.py",
+      "sha256": "954cc2bfc565ebf8dd22875f37b3600d37f8810a80f671d477567f1001dee016",
+      "bytes": 5585
+    },
+    {
+      "path": "inversion.py",
+      "url": "https://raw.githubusercontent.com/XuandongZhao/PRC-Watermark/3f372c1d9cafcd0732331c0d00f0430ee822a389/inversion.py",
+      "sha256": "7d5026d5301318b4037aad4a7e4982f52af60df2bd30b09a599daf778a351437",
+      "bytes": 4417
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/XuandongZhao/PRC-Watermark/3f372c1d9cafcd0732331c0d00f0430ee822a389/LICENSE",
+      "sha256": "569e024f9bef1e851d00711b30cca2744150f75889adda4f5a2ce2272235e7e0",
+      "bytes": 1070
+    },
+    {
+      "path": "README.md",
+      "url": "https://raw.githubusercontent.com/XuandongZhao/PRC-Watermark/3f372c1d9cafcd0732331c0d00f0430ee822a389/README.md",
+      "sha256": "3698d2870d32e49b00d7ad287af7dcf5c20f6aebd53586e120b026ce82e62dd8",
+      "bytes": 2385
+    },
+    {
+      "path": "requirements.txt",
+      "url": "https://raw.githubusercontent.com/XuandongZhao/PRC-Watermark/3f372c1d9cafcd0732331c0d00f0430ee822a389/requirements.txt",
+      "sha256": "b014709fa592c36d759f65c47eade0d5f8dc0232a7f39a7c96148d238b576320",
+      "bytes": 233
+    },
+    {
+      "path": "src/inverse_stable_diffusion.py",
+      "url": "https://raw.githubusercontent.com/XuandongZhao/PRC-Watermark/3f372c1d9cafcd0732331c0d00f0430ee822a389/src/inverse_stable_diffusion.py",
+      "sha256": "f2e3ce6b98efec8fa0e7523c07d75f249b60e78dba02f5424b47e27a4b6a0f99",
+      "bytes": 23655
+    },
+    {
+      "path": "src/modified_stable_diffusion.py",
+      "url": "https://raw.githubusercontent.com/XuandongZhao/PRC-Watermark/3f372c1d9cafcd0732331c0d00f0430ee822a389/src/modified_stable_diffusion.py",
+      "sha256": "239d6e7b728cd717010a7fb05c14670b68f18629183c81fbc74ad31ce24365ec",
+      "bytes": 11027
+    },
+    {
+      "path": "src/optim_utils.py",
+      "url": "https://raw.githubusercontent.com/XuandongZhao/PRC-Watermark/3f372c1d9cafcd0732331c0d00f0430ee822a389/src/optim_utils.py",
+      "sha256": "d96765a945a6d26514799bc6d8da0afc74f63a3482ff02e4ebd9391eb0dde344",
+      "bytes": 891
+    },
+    {
+      "path": "src/prc.py",
+      "url": "https://raw.githubusercontent.com/XuandongZhao/PRC-Watermark/3f372c1d9cafcd0732331c0d00f0430ee822a389/src/prc.py",
+      "sha256": "6e3743687fe01ce148fd44998c82e785b9b408548f22820c5f0defbcf3e67a5f",
+      "bytes": 7945
+    },
+    {
+      "path": "src/pseudogaussians.py",
+      "url": "https://raw.githubusercontent.com/XuandongZhao/PRC-Watermark/3f372c1d9cafcd0732331c0d00f0430ee822a389/src/pseudogaussians.py",
+      "sha256": "6cc92bd53afe9004a2d878c7db406454c04a36d4724db41410821dac7ad872f8",
+      "bytes": 1112
+    }
+  ]
+}

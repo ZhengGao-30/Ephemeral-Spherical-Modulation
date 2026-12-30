@@ -1,0 +1,24 @@
+#!/bin/bash
+#PBS -N esm-revision
+#PBS -l select=1:ncpus=2:ngpus=1:mem=12gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+set -euo pipefail
+ROOT=/path/to/scratch/esm-iclr2027-revision-20260917
+PY=/path/to/scratch/venvs/iclr-gpu-py311-torch251-cu124/bin/python
+[[ "${WM_BUNDLE:?}" =~ ^[a-f0-9]{16}$ ]] || exit 64
+[[ "${WM_MODEL:?}" =~ ^sd(15|21)$ ]] || exit 64
+[[ "${WM_SPLIT:?}" =~ ^(smoke|dev|test)$ ]] || exit 64
+[[ "${WM_START:?}" =~ ^[0-9]+$ && "${WM_COUNT:?}" =~ ^[0-9]+$ ]] || exit 64
+[[ "${WM_ATTEMPT:?}" =~ ^[a-zA-Z0-9_-]+$ ]] || exit 64
+SOURCE="$ROOT/bundles/$WM_BUNDLE"
+OUTPUT="$ROOT/runs/$WM_BUNDLE/$WM_MODEL-$WM_SPLIT-$WM_START-$WM_COUNT-$WM_ATTEMPT"
+export PYTHONPATH="$ROOT/deps:$SOURCE"
+export PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2
+export TOKENIZERS_PARALLELISM=false HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+export HF_HOME="$ROOT/hf-cache" XDG_CACHE_HOME="${TMPDIR:?}/esm-cache" MPLCONFIGDIR="${TMPDIR}/esm-mpl"
+export RESULTS_DIR="$OUTPUT" LOGS_DIR="$ROOT/logs" CHECKPOINTS_DIR="$OUTPUT"
+cd "$SOURCE"
+sha256sum --check source.sha256
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+"$PY" run_revision.py --config protocol.json --model-label "$WM_MODEL" --model-path "$ROOT/models/$WM_MODEL" --safety-model-path "$ROOT/models/sd15" --split "$WM_SPLIT" --case-start "$WM_START" --case-count "$WM_COUNT" --output "$OUTPUT"

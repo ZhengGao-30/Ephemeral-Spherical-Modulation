@@ -1,0 +1,18 @@
+{
+  "study": "esm-prc-baseline-20260920-v1",
+  "model": "sd21",
+  "payload_bits": 512,
+  "channels": ["clean", "jpeg50", "jpeg30", "resize256", "crop410"],
+  "prc": {"n": 16384, "message_length": 512, "false_positive_rate": 0.00001, "t": 3, "g": 39, "r": 15777, "noise_rate": "1-2**(-1/39)", "test_bits": 17, "max_bp_iter": 8, "posterior_variance": 1.5},
+  "arms": {
+    "common": {"methods": ["prc"], "keys": [0,1,2,3,4,5,6,7], "prompts": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], "cases_per_shard": 4, "dtype": "float16", "generation_guidance": 7.5, "generation_steps": 50, "generation_scheduler": "DPMSolverMultistepScheduler.from_config(model)", "inversion_guidance": 1.0, "inversion_steps": 50, "inversion_scheduler": "DDIMInverseScheduler.from_config(model)", "vae_posterior": "mode", "diffusers": "0.31.0"},
+    "native": {"methods": ["prc", "esm"], "keys": [0,1,2,3,4,5,6,7], "prompts": [0,1,2,3], "cases_per_shard": 1, "dtype": "float32", "generation_guidance": 3.0, "generation_steps": 50, "generation_scheduler": "official DPMSolverMultistepScheduler order 1", "inversion_guidance": 3.0, "inversion_steps": 50, "inversion_order": 0, "decoder_inversion_steps": 100, "vae_initial_posterior": "sample", "diffusers": "0.21.4"}
+  },
+  "smoke": {"key": 10, "prompt": 20, "channels": ["clean", "jpeg50", "jpeg30", "resize256", "crop410"]},
+  "selection": "Fixed paper and official codec parameters, no TEST-dependent tuning; native subset fixed at first four TEST prompts per key before outcomes.",
+  "metrics": ["delivered_bit_accuracy", "exact", "decoder_return_rate", "conditional_bit_accuracy"],
+  "erasure_policy": "Decode(None) has no BA; delivered BA=0 and exact=false, report decoder erasure counts separately from safety erasures. Conditional BA only among valid outputs with its denominator.",
+  "bootstrap": {"draws": 5000, "seed": 2026092014, "units": "crossed keys and prompts", "confidence": 0.95},
+  "safety_checker": "enabled; safety erasures remain in denominators",
+  "scope": "Official Encode/Decode/posterior algorithms with explicitly seeded study random streams. Common arm uses ESM diffusion pipeline; native arm uses official numerical settings on paired study prompts and mirrored pinned SD2.1 weights, not reproduction of published aggregate dataset."
+}

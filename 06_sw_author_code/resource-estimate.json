@@ -1,0 +1,41 @@
+{
+  "status": "analytical estimate; actual GPU smoke required",
+  "constructor_live_float32_arrays_bytes": {
+    "I_s": 1007681536,
+    "R": 32505856,
+    "null_matrix": 32505856,
+    "P": 1048576,
+    "T_top": 1040187392,
+    "T_bottom": 33554432,
+    "T": 1073741824,
+    "T_inv_top": 1040187392,
+    "T_inv_bottom": 33554432,
+    "T_inv": 1073741824
+  },
+  "constructor_live_arrays_sum_bytes": 5368709120,
+  "retained_T_and_T_inv_bytes": 2147483648,
+  "additional_costs": "Torch/CUDA allocator caches, temporary matmul/modulo, NumPy int64 R, QR workspace, Python/Numba imports, model weights and diffusion activations are additional",
+  "candidate_resources": {
+    "ncpus": 2,
+    "host_memory_gb": 12,
+    "ngpus": 1,
+    "walltime_minutes": 45,
+    "exclude_only_gpu_rp6000": true,
+    "total_esm_gpus_max": 8
+  },
+  "formal_work": {
+    "shards": 2,
+    "generations": 32,
+    "inversions": 96,
+    "maximum_reserved_gpu_hours_at_45min_each": 1.5
+  },
+  "disjoint_smoke": {
+    "shards": 1,
+    "generations": 1,
+    "inversions": 3,
+    "maximum_reserved_gpu_hours": 0.75
+  },
+  "artifact_estimate": "Source32x64KiB; recovered96x64KiB; three VAE/input image tensors per inversion dominate at roughly0.9GiB plus PNG/JPEG and small arrays; budget2GiB total before actual smoke",
+  "remote_dependencies": "Dedicated author-core environment; existing read-only pinned original F32 SD1.5 weights; do not mutate shared runtime",
+  "admission": "Require actual completed original F0 smoke RSS/GPU peak/PBS whole wall time; 16 x smoke wall <80% of45min, including constructor/model/raw verification. Stop if bounds fail."
+}

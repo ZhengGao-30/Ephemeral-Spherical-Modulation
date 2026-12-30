@@ -1,0 +1,17 @@
+{
+  "package": "reedsolo",
+  "version": "1.7.0",
+  "project_url": "https://github.com/tomerfiliba-org/reedsolomon",
+  "release_url": "https://pypi.org/project/reedsolo/1.7.0/",
+  "metadata_url": "https://pypi.org/pypi/reedsolo/1.7.0/json",
+  "sdist_url": "https://files.pythonhosted.org/packages/f7/61/a67338cbecf370d464e71b10e9a31355f909d6937c3a8d6b17dd5d5beb5e/reedsolo-1.7.0.tar.gz",
+  "sdist_sha256": "c1359f02742751afe0f1c0de9f0772cc113835aa2855d2db420ea24393c87732",
+  "license_declared": "Public Domain",
+  "files": {
+    "LICENSE": "2da9536c23b72bac15603bb1f8dbf269dc68ecfbc35a75f8d0aa9cb209ba0934",
+    "reedsolo.py": "8cafe0cec313c70801f5086c66c07f760011688b691c5fd732ace03926f8e4e4"
+  },
+  "modifications": "none",
+  "usage": "Vendored pure Python module; no package install or shared environment change",
+  "license_selected": "MIT-0 (release permits Unlicense or MIT-0)"
+}

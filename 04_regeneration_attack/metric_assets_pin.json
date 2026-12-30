@@ -1,0 +1,4 @@
+{
+  "packages": [{"name": "lpips", "version": "0.1.4", "sha256": "fd537af5828b69d2e6ffc0a397bd506dbc28ca183543617690844c08e102ec5e"}],
+  "squeezenet_sha256": "b8a52dc049b60e4b6ab68ad0df457362afab8b6304b2febdc1650a5dab4d7e7b"
+}

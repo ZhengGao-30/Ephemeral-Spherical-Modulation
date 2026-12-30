@@ -1,0 +1,86 @@
+{
+  "origin": "Sixteen newly authored fixed captions; not COCO or the unpublished author prompt list; fixed before new image outcomes",
+  "selection": "No previous experimental outcome used",
+  "captions": [
+    {
+      "caption_index": 0,
+      "caption_id": "swav-20260921-00",
+      "text": "A ceramic teapot beside a folded linen towel on a kitchen counter."
+    },
+    {
+      "caption_index": 1,
+      "caption_id": "swav-20260921-01",
+      "text": "A small orange boat reflected in still water beside a stone quay."
+    },
+    {
+      "caption_index": 2,
+      "caption_id": "swav-20260921-02",
+      "text": "Three pears in a blue bowl on a sunlit wooden table."
+    },
+    {
+      "caption_index": 3,
+      "caption_id": "swav-20260921-03",
+      "text": "A bicycle leaning against a brick wall beside a flowering shrub."
+    },
+    {
+      "caption_index": 4,
+      "caption_id": "swav-20260921-04",
+      "text": "A white dog resting under a park bench on an overcast afternoon."
+    },
+    {
+      "caption_index": 5,
+      "caption_id": "swav-20260921-05",
+      "text": "A glass vase holding tulips next to a stack of postcards."
+    },
+    {
+      "caption_index": 6,
+      "caption_id": "swav-20260921-06",
+      "text": "A green tram passing a row of shop windows on a quiet street."
+    },
+    {
+      "caption_index": 7,
+      "caption_id": "swav-20260921-07",
+      "text": "A wooden footpath crossing reeds at the edge of a lake."
+    },
+    {
+      "caption_index": 8,
+      "caption_id": "swav-20260921-08",
+      "text": "A pair of hiking boots beside a canvas backpack on a porch."
+    },
+    {
+      "caption_index": 9,
+      "caption_id": "swav-20260921-09",
+      "text": "A striped umbrella shading two empty chairs on a sandy beach."
+    },
+    {
+      "caption_index": 10,
+      "caption_id": "swav-20260921-10",
+      "text": "A brass telescope standing near an open attic window."
+    },
+    {
+      "caption_index": 11,
+      "caption_id": "swav-20260921-11",
+      "text": "A silver spoon resting beside a bowl of tomato soup."
+    },
+    {
+      "caption_index": 12,
+      "caption_id": "swav-20260921-12",
+      "text": "A stone farmhouse surrounded by lavender fields under scattered clouds."
+    },
+    {
+      "caption_index": 13,
+      "caption_id": "swav-20260921-13",
+      "text": "A spotted butterfly perched on a purple flower in a garden."
+    },
+    {
+      "caption_index": 14,
+      "caption_id": "swav-20260921-14",
+      "text": "A small bookshop with a red door and two potted olive trees."
+    },
+    {
+      "caption_index": 15,
+      "caption_id": "swav-20260921-15",
+      "text": "A woven basket of lemons beside a checked cloth on a market stall."
+    }
+  ]
+}

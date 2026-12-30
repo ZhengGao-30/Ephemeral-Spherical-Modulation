@@ -1,0 +1,33 @@
+#!/bin/bash
+#PBS -N esm-ecc
+#PBS -l select=1:ncpus=2:ngpus=1:mem=12gb:gpu_rp6000=false
+#PBS -l walltime=00:45:00
+#PBS -j oe
+set -euo pipefail
+ROOT=/path/to/scratch/esm-iclr2027-ecc-20260921
+MAIN=/path/to/scratch/esm-iclr2027-revision-20260917
+PY=/path/to/scratch/venvs/iclr-gpu-py311-torch251-cu124/bin/python
+[[ "${WM_BUNDLE:?}" =~ ^[0-9a-f]{16}$ ]] || exit 64
+[[ "${WM_DIGEST:?}" =~ ^[0-9a-f]{64}$ ]] || exit 64
+[[ "${WM_MODE:?}" =~ ^(smoke|formal)$ ]] || exit 64
+[[ "${WM_START:?}" =~ ^[0-9]+$ ]] || exit 64
+[[ "${WM_ATTEMPT:?}" =~ ^[A-Za-z0-9_-]+$ ]] || exit 64
+SOURCE="$ROOT/bundles/$WM_BUNDLE"
+OUTPUT="$ROOT/runs/$WM_BUNDLE/$WM_MODE-$WM_START-$WM_ATTEMPT"
+export PYTHONPATH="$MAIN/deps:$SOURCE"
+export WM_BUNDLE_DIGEST="$WM_DIGEST"
+export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2
+export TOKENIZERS_PARALLELISM=false HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export HF_HUB_DISABLE_TELEMETRY=1 HF_HOME="$ROOT/hf-cache" XDG_CACHE_HOME="${TMPDIR:?}/esm-cache"
+cd "$SOURCE"
+[[ "$("$PY" -c 'from integrity import bundle_digest; print(bundle_digest())')" == "$WM_DIGEST" ]]
+ARGS=()
+if [[ "$WM_MODE" == formal ]]; then
+  [[ "${WM_SMOKE:?}" =~ ^smoke-0-[A-Za-z0-9_-]+$ ]] || exit 64
+  ARGS+=(--smoke "$ROOT/runs/$WM_BUNDLE/$WM_SMOKE")
+fi
+nvidia-smi --query-gpu=name,uuid,memory.total,driver_version --format=csv
+"$PY" run_ecc.py --mode "$WM_MODE" --start "$WM_START" --model-path "$MAIN/models/sd15" --output "$OUTPUT" "${ARGS[@]}"
+"$PY" verify_result.py --run "$OUTPUT" --mode "$WM_MODE"
+[[ "$("$PY" -c 'from integrity import bundle_digest; print(bundle_digest())')" == "$WM_DIGEST" ]]

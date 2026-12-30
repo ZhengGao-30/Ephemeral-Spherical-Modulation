@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+#PBS -N esm-finite-detector
+#PBS -l select=1:ncpus=4:mem=12gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+
+set -euo pipefail
+
+: "${WM_BUNDLE_DIGEST:?set WM_BUNDLE_DIGEST to the reviewed 64-hex bundle digest}"
+WM_MODE="${WM_MODE:-smoke}"
+case "${WM_MODE}" in
+  smoke|formal) ;;
+  *) echo "WM_MODE must be smoke or formal" >&2; exit 2 ;;
+esac
+if [[ ! "${WM_BUNDLE_DIGEST}" =~ ^[0-9a-f]{64}$ ]]; then
+  echo "WM_BUNDLE_DIGEST must be 64 lowercase hex characters" >&2
+  exit 2
+fi
+
+# These bindings are frozen in protocol.json. They are intentionally not
+# overridable submission variables.
+REMOTE_ROOT="/path/to/scratch/esm-iclr2027-reviewer-response-detector-20260918"
+BUNDLE_ROOT="${REMOTE_ROOT}/bundles"
+RUN_ROOT="${REMOTE_ROOT}/runs"
+BUNDLE="${BUNDLE_ROOT}/${WM_BUNDLE_DIGEST:0:16}"
+PYTHON="/path/to/scratch/venvs/iclr-gpu-py311-torch251-cu124/bin/python"
+SHARED_DEPS="/path/to/scratch/esm-iclr2027-revision-20260917/deps"
+
+if [[ ! -x "${PYTHON}" || ! -d "${SHARED_DEPS}" ]]; then
+  echo "frozen Python/shared-dependency binding is unavailable" >&2
+  exit 2
+fi
+if [[ ! -d "${BUNDLE}" || "$(basename "${BUNDLE}")" != "${WM_BUNDLE_DIGEST:0:16}" ]]; then
+  echo "canonical reviewed bundle path is unavailable" >&2
+  exit 2
+fi
+
+# Bootstrap verification does not import code from the bundle. It verifies
+# hashes, exact inventory, and the full content-only digest before using the
+# reviewed execution helper.
+cd "${BUNDLE}"
+sha256sum -c source.sha256
+"${PYTHON}" - "${WM_BUNDLE_DIGEST}" <<'PY'
+import hashlib, json
+from pathlib import Path, PurePosixPath
+import sys
+root = Path('.')
+expected = {'source.sha256'}
+records = []
+for line in (root / 'source.sha256').read_text(encoding='utf-8').splitlines():
+    digest, name = line.split('  ', 1)
+    rel = PurePosixPath(name)
+    if rel.is_absolute() or '..' in rel.parts or '\\' in name or name in expected:
+        raise SystemExit(f'unsafe or duplicate bundle path: {name!r}')
+    path = root.joinpath(*rel.parts)
+    if path.is_symlink() or not path.is_file():
+        raise SystemExit(f'missing/non-file/symlinked source: {name}')
+    expected.add(name)
+    records.append({'bundle_path': name, 'size': path.stat().st_size, 'sha256': digest})
+actual = set()
+for path in root.rglob('*'):
+    if path.is_symlink():
+        raise SystemExit(f'symlinks are forbidden: {path}')
+    if path.is_file():
+        actual.add(path.relative_to(root).as_posix())
+if actual != expected:
+    raise SystemExit(
+        f'bundle inventory mismatch: unexpected={sorted(actual-expected)}, '
+        f'missing={sorted(expected-actual)}')
+calculated = hashlib.sha256(
+    json.dumps(records, sort_keys=True, separators=(',', ':')).encode('utf-8')
+).hexdigest()
+if calculated != sys.argv[1]:
+    raise SystemExit(f'full bundle digest mismatch: expected={sys.argv[1]}, calculated={calculated}')
+PY
+
+# One fixed attempt name per mode is an enforced first-attempt lock. A failed
+# attempt is retained and cannot be replaced or followed by a same-digest retry.
+attempt_root="$("${PYTHON}" "${BUNDLE}/execution_contract.py" reserve-attempt \
+  --run-root "${RUN_ROOT}" --digest "${WM_BUNDLE_DIGEST}" --mode "${WM_MODE}")"
+exec > >(tee -a "${attempt_root}/job.log") 2>&1
+write_failure() {
+  code=$?
+  if [[ ${code} -ne 0 ]]; then
+    printf '{"status":"failed","exit_code":%d,"mode":"%s","bundle_sha256":"%s"}\n' \
+      "${code}" "${WM_MODE}" "${WM_BUNDLE_DIGEST}" > "${attempt_root}/failure.json.tmp"
+    mv "${attempt_root}/failure.json.tmp" "${attempt_root}/failure.json"
+  fi
+  exit "${code}"
+}
+trap write_failure EXIT
+
+# Execute only from a per-attempt source snapshot, verify it before use, make it
+# read-only, and verify it again after computation to close the verification/use
+# gap. Bytecode writes are disabled so exact inventory remains stable.
+source_root="${attempt_root}/source"
+cp -a "${BUNDLE}" "${source_root}"
+chmod -R a-w "${source_root}"
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONNOUSERSITE=1
+unset PYTHONHOME PYTHONSTARTUP
+export PYTHONPATH="${SHARED_DEPS}"
+export OMP_NUM_THREADS=4
+export MKL_NUM_THREADS=4
+export OPENBLAS_NUM_THREADS=4
+export NUMEXPR_NUM_THREADS=4
+"${PYTHON}" "${source_root}/execution_contract.py" verify-bundle \
+  --root "${source_root}" --digest "${WM_BUNDLE_DIGEST}"
+
+"${PYTHON}" "${source_root}/execution_contract.py" fingerprint \
+  --protocol "${source_root}/protocol.json" \
+  --output "${attempt_root}/runtime-fingerprint.json"
+
+if [[ "${WM_MODE}" == "formal" ]]; then
+  canonical_smoke="${RUN_ROOT}/${WM_BUNDLE_DIGEST:0:16}/smoke-primary"
+  "${PYTHON}" "${source_root}/execution_contract.py" verify-smoke \
+    --root "${canonical_smoke}" --digest "${WM_BUNDLE_DIGEST}" \
+    --fingerprint "${attempt_root}/runtime-fingerprint.json"
+fi
+
+args=(
+  "${source_root}/run_detector.py"
+  --protocol "${source_root}/protocol.json"
+  --modulation "${source_root}/deps/modulation.py"
+  --appendix-f-fit "${source_root}/deps/riemann_fit.py"
+  --appendix-f-score "${source_root}/deps/ica_pilot.py"
+  --output "${attempt_root}/result"
+)
+if [[ "${WM_MODE}" == "smoke" ]]; then
+  args+=(--smoke)
+fi
+"${PYTHON}" "${args[@]}"
+
+"${PYTHON}" "${source_root}/execution_contract.py" verify-bundle \
+  --root "${source_root}" --digest "${WM_BUNDLE_DIGEST}"
+
+# Finalization always records computational completion. A formal run whose
+# predeclared positive controls fail is recorded complete_uninterpretable and
+# exits 5, rather than masquerading as an interpretable completed outcome.
+set +e
+"${PYTHON}" "${source_root}/execution_contract.py" finalize \
+  --attempt-root "${attempt_root}" --source-root "${source_root}" \
+  --digest "${WM_BUNDLE_DIGEST}" --mode "${WM_MODE}"
+finalize_code=$?
+set -e
+trap - EXIT
+exit "${finalize_code}"

@@ -1,0 +1,139 @@
+{
+  "schema": "sw-archived-author-validation-v2",
+  "status": "local preparation only; remote admission withheld",
+  "target": "Archived author constructor, embedding/extraction and SD_Unet pipeline validation; not reproduction of published tracing evaluation",
+  "model": {
+    "model_id": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+    "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+    "dtype": "float32",
+    "variant": null,
+    "required_local_manifest": "model-pin.json",
+    "model_manifest_reference": "artifacts/rebuttal-sd15-fp32-assets-20260920/model-pin.json"
+  },
+  "signature_indices": [
+    0,
+    1
+  ],
+  "captions": "captions.json",
+  "formal_images": 32,
+  "formal_inversions": 96,
+  "channels": [
+    "clean",
+    "jpeg70",
+    "jpeg50"
+  ],
+  "jpeg": {
+    "implementation": "Pillow",
+    "subsampling": 2,
+    "save_reopen": "JPEG decode then RGB PNG; actual bytes archived",
+    "original_author_codec": "not provided by archive"
+  },
+  "constructor": {
+    "N": 31,
+    "lm": 512,
+    "lr": 512,
+    "t": 1,
+    "K_len": 128,
+    "batch_size": 1,
+    "latent_shape": [
+      4,
+      64,
+      64
+    ],
+    "P": null,
+    "from_file": "",
+    "fresh_signatures_only": true,
+    "signature_reuse": "One complete signature group per job: one actual author constructor instance and one assigned CUDA device for all16captions; K/T matrix hashes checked unchanged before and after group; no cross-attempt pooling."
+  },
+  "generation": {
+    "scheduler": "DPMSolverMultistepScheduler.from_config",
+    "steps": 50,
+    "guidance_scale": 7.5
+  },
+  "inversion": {
+    "scheduler": "DDIMInverseScheduler.from_config",
+    "steps": 50,
+    "guidance_scale": 1.0,
+    "prompt": "",
+    "vae_posterior": "sample"
+  },
+  "source_methods": "Unmodified vendored author classes including full constructor; no sparse substitute",
+  "author_environment": "requirements-author-core.txt; unspecified author Python/Torch/NumPy/Pillow choices are separately recorded",
+  "rng": "common.seed domain sw-author-validation-20260921; signature Python/NumPy streams; fixed message, embedding, generation and posterior streams; no ground truth supplied to extraction",
+  "smoke": {
+    "signature_index": 9001,
+    "caption_index": 9001,
+    "caption": "A plain blue cup on an unpainted wooden shelf.",
+    "generations": 1,
+    "inversions": 3,
+    "disjoint": true
+  },
+  "sharding": {
+    "captions_per_shard": 16,
+    "formal_shards": 2,
+    "starts": [
+      0
+    ],
+    "reason": "Each entire signature group shares the exact same in-memory K and assigned GPU; no cross-GPU QR comparison or outcome-based placement"
+  },
+  "metrics": [
+    "delivered_bit_accuracy",
+    "delivered_exact",
+    "safety_erasure"
+  ],
+  "denominator": "all32requested images for each channel; safety erasure delivered0; infrastructure failure leaves study incomplete; no replacement",
+  "analysis": "descriptive per-signature and total BA/exact counts only; no TPR/FPR/attribution or population superiority inference from32images",
+  "capture": [
+    "actual source fp32 tensor",
+    "full original PNG",
+    "exact JPEG/PNG channel bytes",
+    "preprocessed pixels",
+    "VAE input pixels",
+    "sampled posterior before scaling",
+    "scaled posterior passed to inverse pipeline",
+    "recovered latent",
+    "prediction",
+    "effective scheduler configs",
+    "actual timesteps/sigmas/betas/alphas",
+    "model file digests",
+    "runtime/thread/device provenance",
+    "perstage walltime",
+    "peak host/GPU memory",
+    "Actual posterior distribution parameters and T/Tinv/K/Kinv byte hashes"
+  ],
+  "wrapper_differences": [
+    "Restore packaged safety checker on the assigned CUDA device in float32, verify parameter/buffer placement; keep all flags as delivered erasures",
+    "Offline-only safetensors loading with verified local model manifest",
+    "Fixed named random streams for reproducibility instead of ambient unrecorded RNG",
+    "Explicit frozen PNG/JPEG channel bytes; author original channel encoder unavailable",
+    "New study captions and signatures, not the missing original prompt/signature list",
+    "Declared numerical controls:2 intraop/1 interop threads,TF32 disabled,cudnn deterministic/benchmark off,CUBLAS_WORKSPACE_CONFIG=:4096:8"
+  ],
+  "resource_policy": {
+    "cpus": 2,
+    "host_mem_gb": 12,
+    "gpus": 1,
+    "initial_walltime_minutes": 45,
+    "exclude_gpu": "RP6000 only",
+    "total_esm_gpu_cap": 8,
+    "admission": "two fresh exact-digest source reviews; full-size actual-author roundtrip; isolated author-pinned environment; actual fullsmoke raw/resource checks; coordinator required",
+    "formal_wall_bound": "16 x complete smoke PBS walltime, including model/constructor/raw verification; require below80% of45minutes"
+  },
+  "prohibited_claims": [
+    "official SW break",
+    "complete published experiment reproduction",
+    "native-style implementation treated as official code",
+    "TPR at1%FPR from this32image study"
+  ],
+  "raw_verification": {
+    "schema": "sw-author-raw-v2",
+    "runtime": "exact recorded numerical runtime",
+    "device": "same assigned CUDA device within original PBS job for full author-source/frame/decoder replay",
+    "source": "exact float32 array equality; same actual source and pipeline input; no widened tolerance",
+    "signature": "exact T/Tinv/K/Kinv byte hashes from actual author constructor; one complete group perattempt",
+    "arrays": "strict shapes/dtypes/finiteness; exact posterior draw/scale/preprocessing/channel/prediction replay",
+    "completeness": "2unique complete signature-group jobs,32images96cells; require original F0 job receipts with full raw-report metadata bindings before summary",
+    "scheduler": "compare effective configurations and all saved scheduler state to50-step reconstructed pinned author-version schedulers"
+  },
+  "remote_submission_policy": "Preparation performs no remote actions. Subsequent admission requires the separately reviewed operator and every source, environment, coordinator and original-smoke gate."
+}

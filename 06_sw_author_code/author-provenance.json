@@ -1,0 +1,39 @@
+{
+  "archive_path": "sources/spherical-supplement.zip",
+  "archive_sha256": "0664f6fc81c67456154ede64046a09cd77e65e8d64c699f29936c949a7562078",
+  "source_scope": "Preserved simplified author submission archive, not claimed identical to current proceedings supplement",
+  "members": {
+    "vendor/spherical_watermark.py": {
+      "archive_member": "ICLR_submission14944_codes/mapping_method/spherical_watermark.py",
+      "sha256": "c0f3de96ca9819c6f238a0eae4118c899fcef81167ae57550b343ab5439235f0"
+    },
+    "vendor/SD_Unet.py": {
+      "archive_member": "ICLR_submission14944_codes/model/SD_Unet.py",
+      "sha256": "3e682390cb45d13c17aed17d727418dc0ffb51a98cd4e4ea14b9147072fa3841"
+    },
+    "vendor/ImagePreprocesser.py": {
+      "archive_member": "ICLR_submission14944_codes/model/ImagePreprocesser.py",
+      "sha256": "020d069167baa2f35a8c855fbd31b41efc24016cb24751a24d4aa79882f858ee"
+    },
+    "vendor/main.py.txt": {
+      "archive_member": "ICLR_submission14944_codes/main.py",
+      "sha256": "8b666af609f64f37038f269ac5b9a9c8bfbc8e1c36f9ffd557169143637e2d9d"
+    },
+    "vendor/README.md": {
+      "archive_member": "ICLR_submission14944_codes/README.md",
+      "sha256": "7f2b5faa11593d6580c0a5a51305aa19938625ea30e214ce7e44a8db1bf9d240"
+    },
+    "vendor/requirements.txt": {
+      "archive_member": "ICLR_submission14944_codes/requirements.txt",
+      "sha256": "553bc3aa4408197055eabfa13951ac3e5f586fdeb3691a4632d13d8ddddbb41a"
+    },
+    "vendor/ours_test.yaml": {
+      "archive_member": "ICLR_submission14944_codes/options/ours_test.yaml",
+      "sha256": "8d43fa5c78b070542c8e08b73598045977cf3c80ef0c61de3e0a252b554491d8"
+    },
+    "vendor/sd1.5.yaml": {
+      "archive_member": "ICLR_submission14944_codes/options/sd1.5.yaml",
+      "sha256": "4a457c295e64d431b63d22e8a432d003495baffbb625cee76c4b8e8ce7f82540"
+    }
+  }
+}

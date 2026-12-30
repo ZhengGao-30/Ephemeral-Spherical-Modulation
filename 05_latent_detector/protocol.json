@@ -1,0 +1,119 @@
+{
+  "protocol_version": "esm-reviewer-response-finite-detector-v1",
+  "study_id": "esm-finite-sampler-source-latent-diagnostic-v1",
+  "status": "predeclared-before-execution",
+  "canonical_modulation": {
+    "path_from_repository_root": "experiments/revision/modulation.py",
+    "schema": "esm-revision-512-v1",
+    "sha256": "0f94c4e265b45c1942f2f68a1e647be6c020a08ba7276d89330d636407cb1114",
+    "required_entry_points": [
+      "encode",
+      "_factors",
+      "_apply_factors"
+    ]
+  },
+  "dimensions": {
+    "payload_bits": 512,
+    "blocks": 128,
+    "block_width": 128,
+    "latent_dtype": "float64"
+  },
+  "sampling": {
+    "key_count": 16,
+    "images_per_key": 24,
+    "train_key_indices": [0, 1, 2, 3, 4, 5, 6, 7],
+    "test_key_indices": [8, 9, 10, 11, 12, 13, 14, 15],
+    "payload_policy": "one deterministic fixed 512-bit payload per key, shared by all arms and images for that key",
+    "nonce_policy": "one deterministic globally unique 12-byte nonce per ESM image; the shared-frame positive control uses one separate fixed nonce per key",
+    "amplitude_policy": "one deterministic NumPy PCG64 standard_normal float64 draw per key/image, shared exactly by Gaussian, ESM, and the positive-control radii",
+    "key_domain": "esm-reviewer-response-finite-detector-v1/key",
+    "payload_domain": "esm-reviewer-response-finite-detector-v1/payload",
+    "nonce_domain": "esm-reviewer-response-finite-detector-v1/nonce",
+    "amplitude_domain": "esm-reviewer-response-finite-detector-v1/amplitude",
+    "shared_frame_domain": "esm-reviewer-response-finite-detector-v1/shared-frame"
+  },
+  "arms": {
+    "gaussian": "The exact float64 NumPy PCG64 Gaussian matrix G used to supply the paired ESM block radii.",
+    "esm_unique_nonce": "Canonical revision encode('esm', ...) with a unique nonce for every key/image.",
+    "shared_frame_positive_control": "The same constant-modulus row blocks and paired G radii, transformed by one canonical Householder frame reused across every block and image of a key. This is a SW-like frame-reuse control, not the paper's complete SW adapter."
+  },
+  "features": {
+    "random_projection_seed": 2026091801,
+    "random_projection_count": 32,
+    "random_projection_scope": "fixed public unit vectors in the full 16384-dimensional source-latent space; each image remains one observation",
+    "gram_grid": "normalize the 128 row blocks; compute off-diagonal distance of (1-inner_product)*128/2 to the nearest integer",
+    "moments": "per-image coordinate, normalized-coordinate, block-radius, Gram, and projection summaries"
+  },
+  "analysis": {
+    "primary_contrast": "esm_unique_nonce versus gaussian",
+    "positive_control_contrast": "shared_frame_positive_control versus gaussian",
+    "c2st": "diagonal linear discriminant fit only on train keys and evaluated only on disjoint test keys",
+    "test_auc_cluster_bootstrap_draws": 2000,
+    "test_auc_cluster_bootstrap_seed": 2026091802,
+    "mmd": "RBF MMD on image-level feature vectors, standardized and bandwidth-selected from train keys only",
+    "mmd_group_permutation": "enumerate all whole-key arm/reference swaps across the eight held-out test keys",
+    "positive_control_acceptance": {
+      "cross_key_min_heldout_auc": 0.9,
+      "cross_key_min_gram_grid_auc": 0.9,
+      "cross_key_max_grouped_mmd_p_value_ge": 0.05,
+      "appendix_f_min_per_key_auc": 0.9,
+      "rule": "A formal negative ESM result is interpretable only if every cross-key threshold and the Appendix-F per-key threshold pass. A control failure is recorded as complete_uninterpretable and exits nonzero. Smoke runs exercise computation only and do not enforce statistical-power thresholds."
+    },
+    "statistical_unit": "image; keys are the resampling/permutation clusters; latent coordinates and blocks are never treated as independent observations",
+    "interpretation": "Near-chance held-out AUC or a non-small grouped-permutation p-value means only that this fixed diagnostic did not detect a difference. It is not an equivalence test, a Haar certificate, a finite-key hiding result, or a cryptographic-security claim."
+  },
+  "appendix_f_learned_detector": {
+    "purpose": "Complement the cross-key summary diagnostic by rerunning the frozen Appendix-F quartic frame learner separately within each new key.",
+    "fit_source_path_from_repository_root": "experiments/riemann_fit.py",
+    "fit_source_sha256": "b70e2c952328adbb70f427f408195bee1ab186da32d4ba2d842dc35aaf45e39c",
+    "score_source_path_from_repository_root": "experiments/ica_pilot.py",
+    "score_source_sha256": "32e80d3c19d1492521ff3220fbab23bc08204559bdc578dbc0446735e6ebed94",
+    "key_indices": [16, 17, 18],
+    "image_index_offset": 10000,
+    "train_images_per_key": 128,
+    "test_images_per_arm_key": 32,
+    "payload_policy": "one deterministic fresh 512-bit payload per key/image, shared across the paired arms",
+    "payload_domain": "esm-reviewer-response-finite-detector-v1/learned-detector-payload",
+    "fit_seed": 201,
+    "fit_iterations": 400,
+    "layout_adapter": "transpose ESM row-block matrices to the column-block layout expected by the frozen Appendix-F fit and score functions",
+    "fit_access": "positive training source latents only, separately for ESM and shared-frame control; no Gaussian or held-out image enters fitting",
+    "evaluation": "per-key AUC on disjoint positive and paired-Gaussian test images",
+    "positive_control_threshold": 0.9,
+    "interpretation": "This exactly reuses the frozen quartic fit/score implementation on new source latents. It does not test post-generation inversions or prove image-domain hiding. A negative ESM result is interpretable only when the shared-frame positive control succeeds."
+  },
+  "execution": {
+    "cpu_only": true,
+    "expected_esm_images": 384,
+    "expected_gaussian_images": 384,
+    "expected_shared_frame_images": 384,
+    "expected_appendix_f_esm_images": 480,
+    "expected_appendix_f_shared_frame_images": 480,
+    "expected_appendix_f_gaussian_draws": 480,
+    "maximum_block_squared_norm_error_tolerance": 1e-8,
+    "remote_layout": {
+      "experiment_root": "/path/to/scratch/esm-iclr2027-reviewer-response-detector-20260918",
+      "bundle_root": "/path/to/scratch/esm-iclr2027-reviewer-response-detector-20260918/bundles",
+      "run_root": "/path/to/scratch/esm-iclr2027-reviewer-response-detector-20260918/runs",
+      "log_root": "/path/to/scratch/esm-iclr2027-reviewer-response-detector-20260918/logs",
+      "smoke_attempt_id": "smoke-primary",
+      "formal_attempt_id": "formal-primary",
+      "retry_rule": "There is exactly one fixed attempt per mode and digest. Any failed primary attempt requires an explicitly revised, restaged, and independently reviewed bundle before retry; completed outcomes cannot be rerun or selected."
+    },
+    "remote_runtime": {
+      "python_executable": "/path/to/scratch/venvs/iclr-gpu-py311-torch251-cu124/bin/python",
+      "python_environment_root": "/path/to/scratch/venvs/iclr-gpu-py311-torch251-cu124",
+      "python_major_minor": "3.11",
+      "shared_dependencies": "/path/to/scratch/esm-iclr2027-revision-20260917/deps",
+      "versions": {
+        "pycryptodome": "3.23.0",
+        "numpy": "1.26.4",
+        "scipy": "1.14.1",
+        "torch": "2.5.1+cu124"
+      },
+      "binding": "The wrapper fixes these paths and versions, records module origins, and requires the formal fingerprint to equal the canonical smoke fingerprint exactly."
+    },
+    "output_policy": "create a fresh output directory atomically; never overwrite an existing result",
+    "remote_submission": "not authorized by this protocol file; upload and submission remain separate reviewed actions"
+  }
+}
